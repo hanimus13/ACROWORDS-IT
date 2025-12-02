@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the IT Word - by Hani</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #0f3460;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #00bcd4;
+            background: white;
+            color: #0f3460;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: #e0f7fa;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            color: white;
+            border-color: #00bcd4;
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .guess-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .letter-box {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .letter-box.correct {
+            background: #6aaa64;
+            color: white;
+            border-color: #6aaa64;
+        }
+
+        .letter-box.present {
+            background: #c9b458;
+            color: white;
+            border-color: #c9b458;
+        }
+
+        .letter-box.absent {
+            background: #787c7e;
+            color: white;
+            border-color: #787c7e;
+        }
+
+        .letter-box.filled {
+            border-color: #888;
+            animation: pop 0.1s;
+        }
+
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .key {
+            padding: 15px;
+            min-width: 40px;
+            border: none;
+            border-radius: 6px;
+            background: #d3d6da;
+            color: #000;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .key:hover {
+            background: #bbb;
+        }
+
+        .key.wide {
+            min-width: 65px;
+            font-size: 0.75em;
+        }
+
+        .key.correct {
+            background: #6aaa64;
+            color: white;
+        }
+
+        .key.present {
+            background: #c9b458;
+            color: white;
+        }
+
+        .key.absent {
+            background: #787c7e;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #6aaa64;
+            color: white;
+        }
+
+        .message.error {
+            background: #f44336;
+            color: white;
+        }
+
+        .message.info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .definition-box {
+            display: none;
+            background: #e0f7fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #00bcd4;
+        }
+
+        .definition-box.show {
+            display: block;
+        }
+
+        .definition-word {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #00bcd4;
+            margin-bottom: 10px;
+        }
+
+        .definition-text {
+            color: #0f3460;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 20px;
+            background: #e0f7fa;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00bcd4;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #0f3460;
+            margin-top: 5px;
+        }
+
+        .hint-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e0f7fa;
+            border-radius: 10px;
+        }
+
+        .hint-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .hint-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .hint-counter {
+            font-weight: bold;
+            color: #0f3460;
+            font-size: 1em;
+        }
+
+        .hint-counter .remaining {
+            color: #00bcd4;
+            font-size: 1.2em;
+        }
+
+        .new-game-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .new-game-btn:hover {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Fireworks Animation */
+        .fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .fireworks-container.show {
+            display: block;
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: firework-animation 1s ease-out forwards;
+        }
+
+        @keyframes firework-animation {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-200px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .victory-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 10000;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        .victory-modal.show {
+            display: block;
+        }
+
+        @keyframes modalPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .victory-title {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .victory-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #00bcd4;
+            margin: 20px 0;
+        }
+
+        .victory-definition {
+            font-size: 1.1em;
+            color: #0f3460;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .close-victory-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #00bcd4 0%, #00e5ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .close-victory-btn:hover {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9998;
+        }
+
+        .modal-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="fireworks-container" id="fireworksContainer"></div>
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="victory-modal" id="victoryModal">
+        <div class="victory-title">🎉 Congratulations! 🎉</div>
+        <div class="victory-word" id="victoryWord"></div>
+        <div class="victory-definition" id="victoryDefinition"></div>
+        <button class="close-victory-btn" onclick="closeVictoryModal()">Continue</button>
+    </div>
+    <div class="container">
+        <h1>💻 Guess the IT Word</h1>
+        <p class="subtitle">Learn IT, networking & security terms! 🟢 Green = correct position | 🟡 Yellow = wrong position | ⚫ Gray = not in word</p>
+
+        <div class="mode-selector">
+            <button class="mode-btn category-btn active" data-category="words">Words</button>
+            <button class="mode-btn category-btn" data-category="acronyms">Acronyms</button>
+        </div>
+
+        <div class="mode-selector" id="lengthSelector">
+            <button class="mode-btn length-btn" data-length="4">4 Letters</button>
+            <button class="mode-btn length-btn active" data-length="5">5 Letters</button>
+            <button class="mode-btn length-btn" data-length="6">6 Letters</button>
+        </div>
+
+        <div class="message" id="message"></div>
+        <div class="definition-box" id="definitionBox">
+            <div class="definition-word" id="definitionWord"></div>
+            <div class="definition-text" id="definitionText"></div>
+        </div>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <div class="hint-section">
+            <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Get Hint</button>
+            <div class="hint-counter">
+                Hints: <span class="remaining" id="hintsRemaining">3</span> / 3
+            </div>
+        </div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <button class="new-game-btn" onclick="startNewGame()">New Game</button>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="gamesPlayed">0</div>
+                <div class="stat-label">Played</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="gamesWon">0</div>
+                <div class="stat-label">Won</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="winRate">0%</div>
+                <div class="stat-label">Win Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banking and financial terms from credit union and bank websites
+        const ACRONYMS = {
+            3: {
+                'ACL': 'Access Control List - Rules that filter network traffic based on IP addresses',
+                'AES': 'Advanced Encryption Standard - Symmetric encryption algorithm for securing data',
+                'API': 'Application Programming Interface - Set of protocols for building software applications',
+                'ARP': 'Address Resolution Protocol - Maps IP addresses to MAC addresses on local networks',
+                'BGP': 'Border Gateway Protocol - Routing protocol used to exchange data between autonomous systems',
+                'CDN': 'Content Delivery Network - Distributed servers that deliver web content to users',
+                'CPU': 'Central Processing Unit - Main processor that executes computer instructions',
+                'CRC': 'Cyclic Redundancy Check - Error-detecting code used in digital networks',
+                'DNS': 'Domain Name System - Translates domain names to IP addresses',
+                'DoS': 'Denial of Service - Attack that makes a system unavailable to users',
+                'ECC': 'Elliptic Curve Cryptography - Public-key cryptography based on elliptic curves',
+                'EOF': 'End of File - Marker indicating the end of a data file',
+                'FTP': 'File Transfer Protocol - Standard network protocol for transferring files',
+                'GPU': 'Graphics Processing Unit - Specialized processor for rendering graphics',
+                'GUI': 'Graphical User Interface - Visual interface for interacting with computers',
+                'HSM': 'Hardware Security Module - Physical device for managing cryptographic keys',
+                'IDS': 'Intrusion Detection System - Monitors network traffic for suspicious activity',
+                'IoT': 'Internet of Things - Network of connected physical devices sharing data',
+                'IPS': 'Intrusion Prevention System - Actively blocks detected network threats',
+                'ISP': 'Internet Service Provider - Company providing internet access to customers',
+                'KVM': 'Kernel-based Virtual Machine - Virtualization infrastructure for Linux',
+                'LAN': 'Local Area Network - Network connecting devices in a limited area',
+                'MAC': 'Media Access Control - Unique identifier for network interfaces',
+                'MFA': 'Multi-Factor Authentication - Security requiring multiple verification methods',
+                'NAS': 'Network Attached Storage - File-level storage device on a network',
+                'NAT': 'Network Address Translation - Remaps IP addresses in packet headers',
+                'NFS': 'Network File System - Distributed file system protocol',
+                'NTP': 'Network Time Protocol - Synchronizes computer clocks over networks',
+                'OSI': 'Open Systems Interconnection - Seven-layer networking model',
+                'PKI': 'Public Key Infrastructure - Framework for managing digital certificates',
+                'QoS': 'Quality of Service - Manages network bandwidth and prioritizes traffic',
+                'RAM': 'Random Access Memory - Volatile computer memory for active processes',
+                'ROM': 'Read-Only Memory - Non-volatile memory for firmware storage',
+                'RPC': 'Remote Procedure Call - Protocol for executing code on remote systems',
+                'SAN': 'Storage Area Network - High-speed network for storage devices',
+                'SDK': 'Software Development Kit - Tools for developing software applications',
+                'SDN': 'Software-Defined Networking - Network management through software abstraction',
+                'SOC': 'Security Operations Center - Facility monitoring security threats',
+                'SQL': 'Structured Query Language - Language for managing relational databases',
+                'SSH': 'Secure Shell - Encrypted protocol for secure remote access',
+                'SSL': 'Secure Sockets Layer - Deprecated encryption protocol (replaced by TLS)',
+                'STP': 'Spanning Tree Protocol - Prevents network loops in Ethernet networks',
+                'TCP': 'Transmission Control Protocol - Reliable connection-oriented protocol',
+                'TLS': 'Transport Layer Security - Cryptographic protocol for secure communications',
+                'TTL': 'Time to Live - Hop limit for packets in networks',
+                'UDP': 'User Datagram Protocol - Fast connectionless communication protocol',
+                'URI': 'Uniform Resource Identifier - String identifying a resource',
+                'URL': 'Uniform Resource Locator - Address of a resource on the internet',
+                'USB': 'Universal Serial Bus - Standard for connecting peripherals',
+                'VPN': 'Virtual Private Network - Encrypted tunnel over public networks',
+                'WAN': 'Wide Area Network - Network spanning large geographical areas',
+                'WAF': 'Web Application Firewall - Filters HTTP traffic to web applications',
+                'WEP': 'Wired Equivalent Privacy - Deprecated Wi-Fi security protocol',
+                'WPA': 'Wi-Fi Protected Access - Wireless network security protocol',
+                'XSS': 'Cross-Site Scripting - Security vulnerability in web applications',
+                'ZTA': 'Zero Trust Architecture - Security model requiring verification for all access'
+            },
+            4: {
+                'AJAX': 'Asynchronous JavaScript and XML - Web technique for dynamic content updates',
+                'ANSI': 'American National Standards Institute - Character encoding and coding standard',
+                'BASH': 'Bourne Again SHell - Unix command-line interpreter and scripting language',
+                'BIOS': 'Basic Input Output System - Firmware initializing hardware during boot',
+                'CIDR': 'Classless Inter-Domain Routing - Method for allocating IP addresses',
+                'CORS': 'Cross-Origin Resource Sharing - Mechanism allowing restricted web resources',
+                'DHCP': 'Dynamic Host Configuration Protocol - Assigns IP addresses automatically',
+                'DKIM': 'DomainKeys Identified Mail - Email authentication method using cryptographic signatures',
+                'HIDS': 'Host Intrusion Detection System - Monitors single host for malicious activity',
+                'HTML': 'HyperText Markup Language - Standard language for creating web pages',
+                'HTTP': 'HyperText Transfer Protocol - Foundation of data communication on the web',
+                'ICMP': 'Internet Control Message Protocol - Used for diagnostic and error messages',
+                'IMAP': 'Internet Message Access Protocol - Email retrieval protocol',
+                'IPv4': 'Internet Protocol version 4 - Fourth version of IP using 32-bit addresses',
+                'IPv6': 'Internet Protocol version 6 - Latest IP version using 128-bit addresses',
+                'JSON': 'JavaScript Object Notation - Lightweight data interchange format',
+                'LDAP': 'Lightweight Directory Access Protocol - Protocol for accessing directory services',
+                'MIME': 'Multipurpose Internet Mail Extensions - Standard for email attachments',
+                'MPLS': 'Multiprotocol Label Switching - Routing technique using short path labels',
+                'NTFS': 'New Technology File System - File system used by Windows operating systems',
+                'OSPF': 'Open Shortest Path First - Link-state routing protocol',
+                'RAID': 'Redundant Array of Independent Disks - Data storage virtualization technology',
+                'REST': 'Representational State Transfer - Architectural style for web services',
+                'SFTP': 'SSH File Transfer Protocol - Secure file transfer over SSH',
+                'SIEM': 'Security Information Event Management - Real-time security analysis platform',
+                'SMTP': 'Simple Mail Transfer Protocol - Standard protocol for email transmission',
+                'SNMP': 'Simple Network Management Protocol - Monitors and manages network devices',
+                'SOAP': 'Simple Object Access Protocol - Messaging protocol for web services',
+                'SRAM': 'Static Random Access Memory - Fast volatile memory using flip-flops',
+                'TFTP': 'Trivial File Transfer Protocol - Simple file transfer protocol',
+                'VLAN': 'Virtual Local Area Network - Logical network segmentation',
+                'VRRP': 'Virtual Router Redundancy Protocol - Provides automatic router backup',
+                'WLAN': 'Wireless Local Area Network - Wireless network in limited area',
+                'XMPP': 'Extensible Messaging Presence Protocol - Open standard for instant messaging'
+            },
+            5: {
+                'ASCII': 'American Standard Code Information Interchange - Character encoding standard',
+                'HTTPS': 'HyperText Transfer Protocol Secure - Encrypted version of HTTP',
+                'LDAPS': 'LDAP over SSL - Secure version of LDAP protocol',
+                'OAUTH': 'Open Authorization - Open standard for access delegation',
+                'SMART': 'Self-Monitoring Analysis Reporting Technology - Hard drive health monitoring',
+                'XPATH': 'XML Path Language - Query language for selecting XML nodes'
+            }
+        };
+
+        const WORDS = {
+            4: {
+                'ARCH': 'Computer architecture or system design structure',
+                'AUTH': 'Authentication or authorization process',
+                'BAUD': 'Symbol rate for data transmission speed',
+                'BIOS': 'Basic Input Output System firmware',
+                'BOOT': 'Starting up a computer system',
+                'BUGS': 'Errors or defects in software code',
+                'BYTE': 'Eight bits of digital information',
+                'CHAT': 'Real-time text-based communication',
+                'CHIP': 'Integrated circuit on silicon wafer',
+                'CODE': 'Instructions written in programming language',
+                'COPY': 'Duplicate data from one location to another',
+                'CORE': 'Central processing unit or kernel',
+                'DATA': 'Information processed by computers',
+                'DISK': 'Storage device for digital data',
+                'DUMP': 'Copy of memory contents for debugging',
+                'ECHO': 'Repeat signal or display command output',
+                'EDIT': 'Modify or change content',
+                'EXEC': 'Execute a program or command',
+                'FAIL': 'System or component malfunction',
+                'FILE': 'Collection of data stored together',
+                'FLOW': 'Movement of data through system',
+                'FORK': 'Create copy of running process',
+                'GATE': 'Logic circuit with binary output',
+                'HACK': 'Exploit system vulnerabilities',
+                'HASH': 'Fixed-size output from algorithm',
+                'HEAP': 'Dynamic memory allocation area',
+                'HOME': 'User directory or default location',
+                'HOOK': 'Intercept function or event',
+                'HOST': 'Computer connected to network',
+                'ICON': 'Graphical symbol on screen',
+                'IDLE': 'System waiting for input',
+                'JAVA': 'Object-oriented programming language',
+                'JOIN': 'Combine tables in database query',
+                'KERN': 'Core component of operating system',
+                'KILL': 'Terminate process forcefully',
+                'LEAK': 'Memory not properly released',
+                'LINK': 'Connection between network nodes',
+                'LIST': 'Data structure of ordered items',
+                'LOAD': 'Transfer data into memory',
+                'LOCK': 'Prevent concurrent access',
+                'LOOP': 'Repeated execution of code',
+                'MAIL': 'Electronic messaging system',
+                'MASK': 'Filter for IP addresses',
+                'MENU': 'List of available options',
+                'MODE': 'Operating state or configuration',
+                'NODE': 'Device on network',
+                'NULL': 'Absence of value',
+                'PACK': 'Compress data to save space',
+                'PAGE': 'Fixed-size memory block',
+                'PATH': 'Route through file system',
+                'PEER': 'Equal participant in network',
+                'PING': 'Test network connectivity',
+                'PIPE': 'Data connection between processes',
+                'PLUG': 'Software component interface',
+                'POLL': 'Check status repeatedly',
+                'POOL': 'Collection of available resources',
+                'PORT': 'Communication endpoint',
+                'PUSH': 'Add data to stack',
+                'READ': 'Retrieve data from storage',
+                'ROOT': 'Top-level directory or superuser',
+                'RULE': 'Condition for filtering traffic',
+                'SAVE': 'Write data to storage',
+                'SCAN': 'Search for vulnerabilities',
+                'SEED': 'Initial value for random generator',
+                'SINK': 'Data destination endpoint',
+                'SLOT': 'Physical or virtual position',
+                'SNAP': 'Point-in-time system state',
+                'SOCK': 'Socket for network communication',
+                'SPAM': 'Unsolicited bulk messages',
+                'SPEC': 'Technical specification document',
+                'SURF': 'Browse internet websites',
+                'SWAP': 'Exchange memory and disk space',
+                'SYNC': 'Synchronize data across systems',
+                'TAGS': 'Metadata labels for content',
+                'TASK': 'Unit of work to execute',
+                'TEST': 'Verify functionality works correctly',
+                'TIER': 'Layer in system architecture',
+                'TIME': 'Measure execution duration',
+                'TREE': 'Hierarchical data structure',
+                'TRAP': 'Interrupt for error handling',
+                'TYPE': 'Data classification category',
+                'UNDO': 'Reverse previous action',
+                'UNIX': 'Multi-user operating system',
+                'USER': 'Person using computer system',
+                'VOID': 'Empty return type',
+                'WORM': 'Self-replicating malware',
+                'ZONE': 'Network security boundary'
+            },
+            5: {
+                'ABORT': 'Cancel operation immediately',
+                'AGENT': 'Software acting on behalf of user',
+                'ALERT': 'Warning message or notification',
+                'ALIAS': 'Alternative name for command',
+                'ARRAY': 'Collection of elements',
+                'ASSET': 'Valuable resource requiring protection',
+                'ASYNC': 'Asynchronous operation execution',
+                'AUDIT': 'Review of security logs and records',
+                'BADGE': 'Authentication credential for access',
+                'BASIC': 'Beginner programming language',
+                'BATCH': 'Group of tasks processed together',
+                'BLOCK': 'Unit of data on storage device',
+                'BREAK': 'Interrupt program execution',
+                'BUILD': 'Compile source code into executable',
+                'BURST': 'Short period of high activity',
+                'CABLE': 'Physical medium for data transmission',
+                'CACHE': 'Fast storage for frequently used data',
+                'CHAIN': 'Linked sequence of data blocks',
+                'CHECK': 'Verify data integrity',
+                'CLASS': 'Blueprint for creating objects',
+                'CLEAN': 'Remove temporary or unwanted files',
+                'CLEAR': 'Empty buffer or reset state',
+                'CLICK': 'Mouse button press action',
+                'CLONE': 'Create identical copy',
+                'CLOSE': 'Terminate connection or file',
+                'CLOUD': 'Remote computing resources',
+                'CODEC': 'Encoder-decoder for media',
+                'CODER': 'Person who writes code',
+                'COMMA': 'Data separator character',
+                'CONNE': 'Connection establishment',
+                'CRASH': 'System failure or termination',
+                'CRYPT': 'Encrypt or decrypt data',
+                'CYCLE': 'Complete execution iteration',
+                'DATUM': 'Single piece of information',
+                'DEBUG': 'Find and fix software errors',
+                'DELAY': 'Postpone execution timing',
+                'DELTA': 'Change or difference value',
+                'DEPTH': 'Nesting or recursion level',
+                'DIGIT': 'Numeric character zero through nine',
+                'DRIVE': 'Storage device for files',
+                'ELECT': 'Choose leader in distributed system',
+                'EMAIL': 'Electronic mail message',
+                'ENTRY': 'Single record in database',
+                'ERROR': 'Incorrect result or failure',
+                'EVENT': 'Action triggering response',
+                'EXCEL': 'Microsoft spreadsheet program',
+                'FETCH': 'Retrieve data from source',
+                'FIBER': 'Optical cable for high-speed data',
+                'FIELD': 'Data element in record',
+                'FLAGS': 'Boolean status indicators',
+                'FLASH': 'Non-volatile memory storage',
+                'FLOAT': 'Floating-point number type',
+                'FORCE': 'Execute without confirmation',
+                'FRAME': 'Data packet structure',
+                'FRONT': 'User-facing application layer',
+                'GHOST': 'Backup copy of system',
+                'GRANT': 'Give access permissions',
+                'GRAPH': 'Visual data representation',
+                'GRID': 'Matrix of computing resources',
+                'GROUP': 'Collection of users',
+                'GUARD': 'Protection mechanism',
+                'GUEST': 'Limited privilege user',
+                'GUIDE': 'Documentation or manual',
+                'HASH': 'One-way encryption algorithm',
+                'HEAP': 'Dynamic memory region',
+                'IMAGE': 'Copy of disk or visual file',
+                'INDEX': 'Data structure for fast lookup',
+                'INODE': 'File system metadata structure',
+                'INPUT': 'Data provided to program',
+                'ISSUE': 'Problem or bug report',
+                'LABEL': 'Identifier or tag',
+                'LAYER': 'Level in network protocol stack',
+                'LEASE': 'Temporary resource assignment',
+                'LEVEL': 'Hierarchy or access privilege',
+                'LIMIT': 'Maximum allowed value',
+                'LINUX': 'Open-source Unix-like operating system',
+                'LOCAL': 'Pertaining to same machine',
+                'LOGIC': 'Boolean reasoning operations',
+                'LOGIN': 'Authentication process',
+                'MACRO': 'Automated sequence of commands',
+                'MATCH': 'Pattern comparison result',
+                'MEDIA': 'Storage or communication medium',
+                'MERGE': 'Combine data from sources',
+                'METER': 'Measure resource usage',
+                'MODEL': 'Abstract representation',
+                'MODEM': 'Modulator-demodulator device',
+                'MOUNT': 'Attach storage to filesystem',
+                'MOUSE': 'Pointing input device',
+                'MULTI': 'Multiple or many',
+                'MUTEX': 'Mutual exclusion lock',
+                'NAMED': 'Having identifier assigned',
+                'NGINX': 'Web server software',
+                'NOISE': 'Unwanted signal interference',
+                'NONCE': 'Number used once for security',
+                'ORDER': 'Sequence or arrangement',
+                'OUTER': 'External or enclosing',
+                'OWNER': 'User with control rights',
+                'PANEL': 'Control interface display',
+                'PARAM': 'Parameter passed to function',
+                'PARSE': 'Analyze syntax structure',
+                'PATCH': 'Software update or fix',
+                'PAUSE': 'Temporarily halt execution',
+                'PHASE': 'Stage in process',
+                'PIXEL': 'Picture element on display',
+                'PLAIN': 'Unencrypted text data',
+                'POINT': 'Memory address reference',
+                'POWER': 'Electrical supply or control',
+                'PRIME': 'Prepare system for operation',
+                'PRINT': 'Output text to device',
+                'PROBE': 'Test or investigate',
+                'PROXY': 'Intermediary server',
+                'PRUNE': 'Remove unnecessary items',
+                'PULSE': 'Brief signal change',
+                'PURGE': 'Delete permanently',
+                'QUERY': 'Database request',
+                'QUEUE': 'First-in-first-out data structure',
+                'QUOTA': 'Resource usage limit',
+                'RADIO': 'Wireless transmission',
+                'RAISE': 'Generate exception signal',
+                'RANGE': 'Interval between values',
+                'REALM': 'Authentication domain',
+                'REGEX': 'Regular expression pattern',
+                'RELAY': 'Forward message to destination',
+                'REPLY': 'Response to request',
+                'RESET': 'Return to initial state',
+                'RETRY': 'Attempt operation again',
+                'RIGHT': 'Permission or access privilege',
+                'ROMAN': 'Roman numeral notation',
+                'ROUTE': 'Path for network packets',
+                'SCALE': 'Adjust size or capacity',
+                'SCOPE': 'Variable visibility range',
+                'SCORE': 'Numeric assessment value',
+                'SCOUT': 'Discover available resources',
+                'SHARE': 'Network accessible resource',
+                'SHELL': 'Command-line interface',
+                'SHIFT': 'Bit manipulation operation',
+                'SLAVE': 'Subordinate system copy',
+                'SLEEP': 'Pause execution temporarily',
+                'SLICE': 'Portion of data structure',
+                'SNIFF': 'Capture network packets',
+                'SOLID': 'Solid-state storage device',
+                'SPAWN': 'Create new process',
+                'SPLIT': 'Divide into parts',
+                'SPOOL': 'Queue for print jobs',
+                'STACK': 'Last-in-first-out data structure',
+                'START': 'Begin execution',
+                'STATE': 'Current condition or status',
+                'STDIN': 'Standard input stream',
+                'STORE': 'Save data persistently',
+                'SUPER': 'Highest privilege level',
+                'SWEEP': 'Scan systematically',
+                'SWING': 'Java GUI toolkit',
+                'TABLE': 'Structured data collection',
+                'TAINT': 'Mark data as untrusted',
+                'TASKS': 'Units of work',
+                'THROW': 'Raise exception in code',
+                'TIMER': 'Countdown or scheduling mechanism',
+                'TITLE': 'Name or heading',
+                'TOKEN': 'Authentication credential',
+                'TOPIC': 'Message category in queue',
+                'TRACE': 'Record execution path',
+                'TRACK': 'Monitor or log activity',
+                'TRASH': 'Deleted items container',
+                'TRUST': 'Confidence in security',
+                'TUPLE': 'Ordered collection of items',
+                'TWEAK': 'Adjust configuration setting',
+                'UNION': 'Combine multiple sets',
+                'UNZIP': 'Decompress archived files',
+                'USAGE': 'Resource consumption measurement',
+                'VALID': 'Conforming to requirements',
+                'VALUE': 'Assigned data content',
+                'VIDEO': 'Moving visual images',
+                'VIRUS': 'Malicious self-replicating code',
+                'WATCH': 'Monitor for changes',
+                'WHEEL': 'Administrative user group',
+                'WHERE': 'Query condition clause',
+                'WHILE': 'Loop control structure',
+                'WHITE': 'Allowed or permitted list',
+                'WIDTH': 'Horizontal dimension',
+                'WIRED': 'Physical cable connection',
+                'WRITE': 'Save data to storage',
+                'YIELD': 'Pause and return control'
+            },
+            6: {
+                'ACCESS': 'Ability to use system resources',
+                'ACTIVE': 'Currently running or enabled',
+                'AGENT': 'Automated software program',
+                'ANCHOR': 'Hyperlink reference point',
+                'APPEND': 'Add data to end',
+                'ARCADE': 'Video game style',
+                'ATTACK': 'Attempt to breach security',
+                'BACKUP': 'Copy of data for recovery',
+                'BANNER': 'Header displayed at start',
+                'BINARY': 'Base-two number system',
+                'BITMAP': 'Raster graphics format',
+                'BRANCH': 'Code execution path',
+                'BRIDGE': 'Network connection device',
+                'BROKER': 'Message routing intermediary',
+                'BROWSE': 'Navigate through content',
+                'BUCKET': 'Storage container for objects',
+                'BUFFER': 'Temporary data storage area',
+                'BUNDLE': 'Package of resources together',
+                'BUTTON': 'Clickable interface element',
+                'CACHED': 'Stored for quick access',
+                'CANCEL': 'Abort current operation',
+                'CANVAS': 'Graphics drawing surface',
+                'CIPHER': 'Encryption algorithm',
+                'CLIENT': 'Program requesting services',
+                'CLONED': 'Duplicated copy of system',
+                'CLOSED': 'Not accepting connections',
+                'COMMIT': 'Save changes permanently',
+                'CONFIG': 'Configuration settings file',
+                'COOKIE': 'Small data stored by browser',
+                'COPIER': 'Document reproduction device',
+                'CURSOR': 'Position indicator on screen',
+                'CUSTOM': 'User-defined or tailored',
+                'DAEMON': 'Background service process',
+                'DANGER': 'Critical warning level',
+                'DECODE': 'Convert from encoded format',
+                'DEFRAG': 'Reorganize fragmented data',
+                'DELETE': 'Remove data permanently',
+                'DEPLOY': 'Release software to production',
+                'DEVICE': 'Hardware component',
+                'DIGEST': 'Condensed hash value',
+                'DIRECT': 'Straight path without intermediary',
+                'DOCKER': 'Container platform for applications',
+                'DOMAIN': 'Network naming scope',
+                'DOUBLE': 'Two times or dual',
+                'DRIVER': 'Software controlling hardware',
+                'ENCODE': 'Convert to specific format',
+                'ENGINE': 'Core processing component',
+                'ENTITY': 'Distinct object or item',
+                'ESCAPE': 'Special character sequence',
+                'EXPORT': 'Save data in different format',
+                'EXTEND': 'Add additional functionality',
+                'FABRIC': 'Network infrastructure',
+                'FACTOR': 'Component in authentication',
+                'FAILED': 'Unsuccessful operation',
+                'FAMILY': 'Related group of protocols',
+                'FILTER': 'Select specific data',
+                'FOLDER': 'Directory containing files',
+                'FORMAT': 'Structure or arrangement',
+                'FROZEN': 'Unresponsive or locked',
+                'GALORE': 'Abundance of resources',
+                'GLOBAL': 'Available throughout system',
+                'GROOVE': 'Track on storage media',
+                'HANDLE': 'Reference to resource',
+                'HEADER': 'Leading metadata section',
+                'HEIGHT': 'Vertical dimension',
+                'HOSTED': 'Provided by remote server',
+                'HOTFIX': 'Urgent software patch',
+                'HYBRID': 'Combination of technologies',
+                'IGNORE': 'Disregard or skip',
+                'IMPORT': 'Load external data',
+                'INDENT': 'Code formatting spacing',
+                'INJECT': 'Insert code or data',
+                'INLINE': 'Embedded directly in code',
+                'INSERT': 'Add new data record',
+                'INVOKE': 'Call or execute function',
+                'KERNEL': 'Core of operating system',
+                'LAPTOP': 'Portable computer',
+                'LATEST': 'Most recent version',
+                'LAUNCH': 'Start program execution',
+                'LAYOUT': 'Arrangement of elements',
+                'LEADER': 'Primary node in cluster',
+                'LENGTH': 'Size or extent measurement',
+                'LEGACY': 'Outdated technology still in use',
+                'LISTEN': 'Wait for incoming connections',
+                'LOCKED': 'Protected from modification',
+                'LOGGER': 'Tool recording events',
+                'LOGOFF': 'End user session',
+                'LOOKUP': 'Search for value',
+                'MANUAL': 'Requiring human intervention',
+                'MARKER': 'Reference point indicator',
+                'MASTER': 'Primary authoritative copy',
+                'MATRIX': 'Two-dimensional array',
+                'MEMBER': 'Element in collection',
+                'MEMORY': 'Data storage hardware',
+                'MERGER': 'Combination of systems',
+                'METHOD': 'Function in object',
+                'METRIC': 'Measurement value',
+                'MIDDLE': 'Intermediate layer',
+                'MOBILE': 'Portable device',
+                'MODULE': 'Self-contained code unit',
+                'MONITO': 'Display screen device',
+                'NATIVE': 'Platform-specific code',
+                'NESTED': 'Contained within another',
+                'NEURAL': 'Brain-inspired computing',
+                'NUMBER': 'Numeric value',
+                'OBJECT': 'Instance of class',
+                'OFFSET': 'Position relative to start',
+                'ONLINE': 'Connected to network',
+                'OPTION': 'Configurable choice',
+                'OUTPUT': 'Data produced by program',
+                'PACKET': 'Unit of network data',
+                'PARITY': 'Error detection method',
+                'PARSER': 'Syntax analyzer',
+                'PASSWD': 'Password authentication',
+                'PAUSED': 'Temporarily stopped',
+                'PERMIT': 'Grant authorization',
+                'PHRASE': 'String of words',
+                'PIPING': 'Redirecting data between programs',
+                'PLUGIN': 'Add-on software component',
+                'POLICY': 'Security rules set',
+                'PORTAL': 'Web gateway interface',
+                'POSTER': 'HTTP request method',
+                'PREFIX': 'Beginning of identifier',
+                'PRESET': 'Predefined configuration',
+                'PRETTY': 'Formatted for readability',
+                'PRIMER': 'Introductory guide',
+                'PRINTE': 'Output device for paper',
+                'PROMPT': 'Request for user input',
+                'PUBLIC': 'Accessible by all',
+                'PYTHON': 'High-level programming language',
+                'RANDOM': 'Unpredictable value',
+                'RANSOM': 'Malware demanding payment',
+                'READER': 'Program that displays content',
+                'REBOOT': 'Restart computer system',
+                'RECORD': 'Single data entry',
+                'REFRES': 'Update to current state',
+                'REGION': 'Geographic data center location',
+                'RELOAD': 'Load again from source',
+                'REMOTE': 'Located on different machine',
+                'REMOVE': 'Delete or uninstall',
+                'RENDER': 'Display graphics on screen',
+                'REPAIR': 'Fix corrupted data',
+                'REPORT': 'Generated document summary',
+                'RESEND': 'Transmit again',
+                'RESUME': 'Continue after pause',
+                'RETURN': 'Exit function with value',
+                'ROUTER': 'Device directing network traffic',
+                'SAMPLE': 'Representative data subset',
+                'SCHEMA': 'Database structure definition',
+                'SCREEN': 'Display output device',
+                'SCRIPT': 'Automated command sequence',
+                'SCROLL': 'Move view up or down',
+                'SEARCH': 'Find specific information',
+                'SECRET': 'Confidential credential',
+                'SECTOR': 'Division of storage disk',
+                'SECURE': 'Protected from threats',
+                'SELECT': 'Choose from options',
+                'SENDER': 'Origin of message',
+                'SERVER': 'Computer providing services',
+                'SERIAL': 'One after another',
+                'SHADOW': 'Hidden copy or backup',
+                'SHARED': 'Accessible by multiple users',
+                'SHIELD': 'Protection mechanism',
+                'SIGNED': 'Authenticated with signature',
+                'SIMPLE': 'Basic or uncomplicated',
+                'SINGLE': 'One instance only',
+                'SLIDER': 'Value adjustment control',
+                'SOCKET': 'Network communication endpoint',
+                'SORTED': 'Arranged in order',
+                'SOURCE': 'Origin of data or code',
+                'SPARSE': 'Mostly empty data structure',
+                'SPLASH': 'Initial display screen',
+                'SPREAD': 'Distribute across nodes',
+                'STABLE': 'Reliable and consistent',
+                'STAGED': 'Prepared for deployment',
+                'STATIC': 'Fixed at compile time',
+                'STATUS': 'Current state information',
+                'STDERR': 'Standard error stream',
+                'STDOUT': 'Standard output stream',
+                'STICKY': 'Persistent attribute',
+                'STORED': 'Saved in memory or disk',
+                'STREAM': 'Continuous flow of data',
+                'STRING': 'Sequence of characters',
+                'STRIPE': 'Distributed data chunks',
+                'STRONG': 'High security level',
+                'STRUCT': 'Composite data type',
+                'SUBNET': 'Subdivided network',
+                'SUFFIX': 'Ending of identifier',
+                'SWITCH': 'Network forwarding device',
+                'SYMBOL': 'Named identifier in code',
+                'SYNTAX': 'Grammar rules of language',
+                'SYSTEM': 'Collection of components',
+                'TABLET': 'Touch-screen computer',
+                'TAGGED': 'Labeled with metadata',
+                'TARGET': 'Destination or objective',
+                'TELNET': 'Remote terminal protocol',
+                'TENANT': 'Isolated customer instance',
+                'TESTER': 'Quality assurance tool',
+                'THREAD': 'Lightweight execution unit',
+                'TICKET': 'Authentication token',
+                'TIMED': 'Scheduled or duration-limited',
+                'TOGGLE': 'Switch between states',
+                'TOOLKIT': 'Collection of development tools',
+                'TRACES': 'Execution history records',
+                'TRAFFIC': 'Network data flow',
+                'TROJAN': 'Malware disguised as legitimate',
+                'TUNNEL': 'Encapsulated connection path',
+                'UNLOAD': 'Remove from memory',
+                'UNLOCK': 'Remove access restriction',
+                'UNPACK': 'Extract from archive',
+                'UNSAFE': 'Potential security risk',
+                'UPDATE': 'Modify to newer version',
+                'UPLOAD': 'Transfer to remote server',
+                'UPTIME': 'Duration system has been running',
+                'URGENT': 'High priority alert',
+                'USABLE': 'Ready for operation',
+                'VECTOR': 'Attack method or array',
+                'VENDOR': 'Software supplier',
+                'VERIFY': 'Confirm accuracy or validity',
+                'VIEWER': 'Display application',
+                'VIRTUAL': 'Simulated or emulated',
+                'VOLUME': 'Storage partition',
+                'WALLET': 'Cryptocurrency storage',
+                'WIDGET': 'UI component element',
+                'WINDOW': 'GUI display frame',
+                'WIZARD': 'Step-by-step guide',
+                'WORKER': 'Background processing thread',
+                'WRAPPER': 'Code encapsulating functionality',
+                'ZOMBIE': 'Compromised computer in botnet'
+            }
+        };
+
+        // Keyboard layout
+        const KEYBOARD_ROWS = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
+        ];
+
+        let currentWordLength = 5;
+        let currentCategory = 'words';
+        let targetWord = '';
+        let targetDefinition = '';
+        let currentGuess = '';
+        let currentRow = 0;
+        let gameOver = false;
+        let maxGuesses = 6;
+        let letterStates = {};
+        let hintsRemaining = 3;
+        let maxHints = 3;
+        let revealedPositions = [];
+        let pendingTimeouts = []; // Track all timeouts to clear on new game
+        let processingGuess = false; // Flag to prevent interruption during guess processing
+
+        // Initialize game
+        function init() {
+            loadStats();
+            setupModeButtons();
+            updateLengthButtons();
+            createKeyboard();
+            startNewGame();
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        function setupModeButtons() {
+            // Category buttons (Words vs Acronyms)
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = btn.dataset.category;
+                    updateLengthButtons();
+                    startNewGame();
+                });
+            });
+
+            // Length buttons
+            const lengthButtons = document.querySelectorAll('.length-btn');
+            lengthButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    lengthButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentWordLength = parseInt(btn.dataset.length);
+                    startNewGame();
+                });
+            });
+        }
+
+        function updateLengthButtons() {
+            const lengthSelector = document.getElementById('lengthSelector');
+            const wordBank = currentCategory === 'words' ? WORDS : ACRONYMS;
+            const availableLengths = Object.keys(wordBank).map(Number);
+            
+            // Update hint count based on category
+            if (currentCategory === 'acronyms') {
+                maxHints = 1;
+            } else {
+                maxHints = 3;
+            }
+            
+            // Create new length buttons based on available lengths
+            lengthSelector.innerHTML = '';
+            availableLengths.forEach((length, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'mode-btn length-btn';
+                btn.dataset.length = length;
+                btn.textContent = `${length} Letters`;
+                if (index === 0) {
+                    btn.classList.add('active');
+                    currentWordLength = length;
+                }
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.length-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentWordLength = parseInt(btn.dataset.length);
+                    startNewGame();
+                });
+                lengthSelector.appendChild(btn);
+            });
+        }
+
+        function createKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            
+            KEYBOARD_ROWS.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'keyboard-row';
+                
+                row.forEach(key => {
+                    const keyButton = document.createElement('button');
+                    keyButton.className = 'key';
+                    keyButton.textContent = key;
+                    if (key === 'ENTER' || key === '⌫') {
+                        keyButton.classList.add('wide');
+                    }
+                    keyButton.addEventListener('click', () => handleKey(key));
+                    rowDiv.appendChild(keyButton);
+                });
+                
+                keyboard.appendChild(rowDiv);
+            });
+        }
+
+        function startNewGame() {
+            // Prevent starting new game while processing a guess
+            if (processingGuess) {
+                console.log('⚠️ Blocked startNewGame - currently processing a guess');
+                return;
+            }
+            
+            console.log('=== START NEW GAME ===');
+            console.log('  currentCategory:', currentCategory);
+            console.log('  currentWordLength:', currentWordLength);
+            
+            // Clear all pending timeouts from previous game
+            pendingTimeouts.forEach(timeout => clearTimeout(timeout));
+            pendingTimeouts = [];
+            
+            // Force close victory modal and overlay
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            modal.className = 'victory-modal';
+            overlay.className = 'modal-overlay';
+            
+            // Reset ALL game state variables
+            gameOver = false;
+            currentGuess = '';
+            currentRow = 0;
+            letterStates = {};
+            hintsRemaining = maxHints;
+            revealedPositions = [];
+            processingGuess = false; // Reset processing flag
+            console.log('🔓 Reset processingGuess = false (new game)');
+            
+            // Select new target word
+            const wordsObj = currentCategory === 'words' ? WORDS[currentWordLength] : ACRONYMS[currentWordLength];
+            const words = Object.keys(wordsObj);
+            console.log('  Available words:', words.length);
+            console.log('  Sample words:', words.slice(0, 5));
+            
+            targetWord = words[Math.floor(Math.random() * words.length)];
+            targetDefinition = wordsObj[targetWord];
+            
+            console.log('  Selected targetWord:', targetWord);
+            console.log('  targetWord length:', targetWord.length);
+            console.log('  targetDefinition:', targetDefinition);
+            
+            // Recreate game board with fresh DOM elements
+            createGameBoard();
+            
+            // Reset keyboard state
+            resetKeyboard();
+            
+            // Hide messages and definitions
+            hideMessage();
+            hideDefinition();
+            
+            // Update hint display
+            updateHintDisplay();
+            
+            // Force focus to ensure keyboard works
+            document.body.focus();
+            console.log('=== NEW GAME READY ===');
+        }
+
+        function createGameBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < maxGuesses; i++) {
+                const row = document.createElement('div');
+                row.className = 'guess-row';
+                
+                for (let j = 0; j < currentWordLength; j++) {
+                    const box = document.createElement('div');
+                    box.className = 'letter-box';
+                    box.dataset.row = i;
+                    box.dataset.col = j;
+                    row.appendChild(box);
+                }
+                
+                board.appendChild(row);
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (gameOver) return;
+            
+            const key = e.key.toUpperCase();
+            
+            if (key === 'ENTER') {
+                handleKey('ENTER');
+            } else if (key === 'BACKSPACE') {
+                handleKey('⌫');
+            } else if (/^[A-Z]$/.test(key)) {
+                handleKey(key);
+            }
+        }
+
+        function handleKey(key) {
+            if (gameOver) return;
+            
+            if (key === 'ENTER') {
+                submitGuess();
+            } else if (key === '⌫') {
+                if (currentGuess.length > 0) {
+                    // Remove the last non-hint character
+                    let guessArray = currentGuess.split('');
+                    for (let i = guessArray.length - 1; i >= 0; i--) {
+                        if (!revealedPositions.includes(i)) {
+                            guessArray[i] = '';
+                            break;
+                        }
+                    }
+                    currentGuess = guessArray.join('').replace(/\0/g, '');
+                    updateDisplay();
+                }
+            } else {
+                // Add letter to the next available non-hint position
+                let guessArray = currentGuess.split('');
+                while (guessArray.length < currentWordLength) {
+                    guessArray.push('');
+                }
+                
+                // Find next empty non-hint position
+                for (let i = 0; i < currentWordLength; i++) {
+                    if (!revealedPositions.includes(i) && !guessArray[i]) {
+                        guessArray[i] = key;
+                        break;
+                    }
+                }
+                
+                currentGuess = guessArray.join('').replace(/\0/g, '');
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            // Build the display string with hints preserved
+            let displayGuess = currentGuess.split('');
+            
+            for (let i = 0; i < currentWordLength; i++) {
+                const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                
+                if (revealedPositions.includes(i)) {
+                    // This position was revealed by a hint
+                    box.textContent = targetWord[i];
+                    box.classList.add('filled');
+                    box.style.background = '#e3f2fd';
+                    box.style.borderColor = '#2196F3';
+                } else {
+                    // Regular input
+                    box.textContent = displayGuess[i] || '';
+                    box.style.background = '';
+                    box.style.borderColor = '';
+                    if (displayGuess[i]) {
+                        box.classList.add('filled');
+                    } else {
+                        box.classList.remove('filled');
+                    }
+                }
+            }
+        }
+
+        function submitGuess() {
+            // Set flag to prevent new game from starting while processing
+            processingGuess = true;
+            console.log('🔒 Set processingGuess = true');
+            
+            // Build the complete guess including hint letters
+            let completeGuess = '';
+            for (let i = 0; i < currentWordLength; i++) {
+                if (revealedPositions.includes(i)) {
+                    completeGuess += targetWord[i];
+                } else {
+                    const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                    const letter = box.textContent;
+                    if (letter && !revealedPositions.includes(i)) {
+                        completeGuess += letter;
+                    }
+                }
+            }
+            
+            console.log('DEBUG submitGuess:');
+            console.log('  completeGuess:', completeGuess);
+            console.log('  completeGuess.length:', completeGuess.length);
+            console.log('  currentWordLength:', currentWordLength);
+            console.log('  targetWord:', targetWord);
+            
+            if (completeGuess.length !== currentWordLength) {
+                showMessage('Not enough letters!', 'error');
+                processingGuess = false; // Reset flag
+                console.log('🔓 Set processingGuess = false (not enough letters)');
+                return;
+            }
+            
+            // CRITICAL: Set currentGuess so checkGuess() has the right data
+            currentGuess = completeGuess;
+            console.log('  currentGuess set to:', currentGuess);
+            
+            const wordBank = currentCategory === 'words' ? WORDS : ACRONYMS;
+            const validWords = Object.keys(wordBank[currentWordLength]);
+            console.log('  validWords count:', validWords.length);
+            console.log('  is valid?:', validWords.includes(completeGuess));
+            
+            if (!validWords.includes(completeGuess)) {
+                console.log('  Word not in dictionary, showing colors anyway');
+                // Even if not in dictionary, show correct/present/absent colors
+                checkGuess();
+                
+                // Move to next row after showing colors
+                const mainTimeout = setTimeout(() => {
+                    if (currentRow === maxGuesses - 1) {
+                        gameOver = true;
+                        const gameOverTimeout = setTimeout(() => {
+                            showMessage(`Game Over! The word was: ${targetWord}`, 'info');
+                            showDefinition();
+                            updateStats(false);
+                            updateHintDisplay();
+                            processingGuess = false;
+                            console.log('🔓 Set processingGuess = false (game over - invalid)');
+                        }, 500);
+                        pendingTimeouts.push(gameOverTimeout);
+                    } else {
+                        currentRow++;
+                        currentGuess = '';
+                        processingGuess = false;
+                        console.log('🔓 Set processingGuess = false (next row - invalid)');
+                    }
+                }, 1500);
+                pendingTimeouts.push(mainTimeout);
+                
+                return;
+            }
+            
+            console.log('  Valid word, checking guess');
+            // Valid word - check the guess
+            checkGuess();
+            
+            if (currentGuess === targetWord) {
+                gameOver = true;
+                const victoryTimeout = setTimeout(() => {
+                    showVictoryModal();
+                    updateStats(true);
+                    updateHintDisplay();
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (victory!)');
+                }, 1500);
+                pendingTimeouts.push(victoryTimeout);
+            } else if (currentRow === maxGuesses - 1) {
+                gameOver = true;
+                const gameOverTimeout = setTimeout(() => {
+                    showMessage(`Game Over! The word was: ${targetWord}`, 'info');
+                    showDefinition();
+                    updateStats(false);
+                    updateHintDisplay();
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (game over - valid)');
+                }, 1500);
+                pendingTimeouts.push(gameOverTimeout);
+            } else {
+                const nextRowTimeout = setTimeout(() => {
+                    currentRow++;
+                    currentGuess = '';
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (next row - valid)');
+                }, 1500);
+                pendingTimeouts.push(nextRowTimeout);
+            }
+        }
+
+        function checkGuess() {
+            console.log('DEBUG checkGuess called:');
+            console.log('  currentGuess:', currentGuess);
+            console.log('  targetWord:', targetWord);
+            console.log('  currentRow:', currentRow);
+            
+            const guessLetters = currentGuess.split('');
+            const targetLetters = targetWord.split('');
+            const letterCount = {};
+            
+            console.log('  guessLetters:', guessLetters);
+            console.log('  targetLetters:', targetLetters);
+            
+            // Count letters in target word
+            targetLetters.forEach(letter => {
+                letterCount[letter] = (letterCount[letter] || 0) + 1;
+            });
+            
+            // First pass: mark correct positions
+            guessLetters.forEach((letter, i) => {
+                const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                console.log(`  Checking position ${i}: letter=${letter}, target=${targetLetters[i]}, box found=${!!box}`);
+                if (letter === targetLetters[i]) {
+                    const timeout = setTimeout(() => {
+                        box.classList.add('correct');
+                        console.log(`  Added 'correct' class to box at row ${currentRow}, col ${i}`);
+                    }, i * 200);
+                    pendingTimeouts.push(timeout);
+                    letterCount[letter]--;
+                    updateLetterState(letter, 'correct');
+                }
+            });
+            
+            // Second pass: mark present letters
+            guessLetters.forEach((letter, i) => {
+                if (letter !== targetLetters[i]) {
+                    const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                    if (targetLetters.includes(letter) && letterCount[letter] > 0) {
+                        const timeout = setTimeout(() => {
+                            box.classList.add('present');
+                            console.log(`  Added 'present' class to box at row ${currentRow}, col ${i}`);
+                        }, i * 200);
+                        pendingTimeouts.push(timeout);
+                        letterCount[letter]--;
+                        if (letterStates[letter] !== 'correct') {
+                            updateLetterState(letter, 'present');
+                        }
+                    } else {
+                        const timeout = setTimeout(() => {
+                            box.classList.add('absent');
+                            console.log(`  Added 'absent' class to box at row ${currentRow}, col ${i}`);
+                        }, i * 200);
+                        pendingTimeouts.push(timeout);
+                        if (!letterStates[letter]) {
+                            updateLetterState(letter, 'absent');
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLetterState(letter, state) {
+            letterStates[letter] = state;
+            const keys = document.querySelectorAll('.key');
+            keys.forEach(key => {
+                if (key.textContent === letter) {
+                    key.classList.remove('correct', 'present', 'absent');
+                    key.classList.add(state);
+                }
+            });
+        }
+
+        function resetKeyboard() {
+            const keys = document.querySelectorAll('.key');
+            keys.forEach(key => {
+                key.classList.remove('correct', 'present', 'absent');
+            });
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message show ${type}`;
+            
+            if (type === 'error') {
+                setTimeout(hideMessage, 2000);
+            }
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.className = 'message';
+        }
+
+        function showDefinition() {
+            const defBox = document.getElementById('definitionBox');
+            const defWord = document.getElementById('definitionWord');
+            const defText = document.getElementById('definitionText');
+            
+            defWord.textContent = targetWord;
+            defText.textContent = targetDefinition;
+            defBox.className = 'definition-box show';
+        }
+
+        function hideDefinition() {
+            const defBox = document.getElementById('definitionBox');
+            defBox.className = 'definition-box';
+        }
+
+        function loadStats() {
+            const stats = JSON.parse(localStorage.getItem('bankingWordStats')) || {
+                played: 0,
+                won: 0
+            };
+            updateStatsDisplay(stats);
+        }
+
+        function updateStats(won) {
+            const stats = JSON.parse(localStorage.getItem('bankingWordStats')) || {
+                played: 0,
+                won: 0
+            };
+            
+            stats.played++;
+            if (won) stats.won++;
+            
+            localStorage.setItem('bankingWordStats', JSON.stringify(stats));
+            updateStatsDisplay(stats);
+        }
+
+        function updateStatsDisplay(stats) {
+            document.getElementById('gamesPlayed').textContent = stats.played;
+            document.getElementById('gamesWon').textContent = stats.won;
+            const winRate = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
+            document.getElementById('winRate').textContent = winRate + '%';
+        }
+
+        function createFireworks() {
+            const container = document.getElementById('fireworksContainer');
+            container.innerHTML = '';
+            container.className = 'fireworks-container show';
+            
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff1493'];
+            
+            // Create multiple firework bursts
+            for (let i = 0; i < 5; i++) {
+                const burstTimeout = setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = window.innerHeight - Math.random() * 200;
+                    
+                    // Create burst of particles
+                    for (let j = 0; j < 30; j++) {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        firework.style.left = x + 'px';
+                        firework.style.top = y + 'px';
+                        firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        const angle = (Math.PI * 2 * j) / 30;
+                        const velocity = 100 + Math.random() * 100;
+                        const tx = Math.cos(angle) * velocity;
+                        const ty = Math.sin(angle) * velocity;
+                        
+                        firework.style.setProperty('--tx', tx + 'px');
+                        firework.style.setProperty('--ty', ty + 'px');
+                        
+                        firework.style.animation = `explode 1s ease-out forwards`;
+                        
+                        container.appendChild(firework);
+                        
+                        const removeTimeout = setTimeout(() => firework.remove(), 1000);
+                        pendingTimeouts.push(removeTimeout);
+                    }
+                }, i * 300);
+                pendingTimeouts.push(burstTimeout);
+            }
+            
+            // Hide container after all fireworks
+            const hideTimeout = setTimeout(() => {
+                container.className = 'fireworks-container';
+            }, 2000);
+            pendingTimeouts.push(hideTimeout);
+        }
+
+        function showVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            const wordEl = document.getElementById('victoryWord');
+            const defEl = document.getElementById('victoryDefinition');
+            
+            wordEl.textContent = targetWord;
+            defEl.textContent = targetDefinition;
+            
+            modal.className = 'victory-modal show';
+            overlay.className = 'modal-overlay show';
+            
+            createFireworks();
+        }
+
+        function closeVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            
+            modal.className = 'victory-modal';
+            overlay.className = 'modal-overlay';
+        }
+
+        function useHint() {
+            if (gameOver || hintsRemaining <= 0) return;
+            
+            // Find positions that haven't been revealed yet
+            const availablePositions = [];
+            for (let i = 0; i < currentWordLength; i++) {
+                if (!revealedPositions.includes(i)) {
+                    availablePositions.push(i);
+                }
+            }
+            
+            if (availablePositions.length === 0) {
+                showMessage('All letters already revealed!', 'info');
+                return;
+            }
+            
+            // Pick a random unrevealed position
+            const randomIndex = Math.floor(Math.random() * availablePositions.length);
+            const positionToReveal = availablePositions[randomIndex];
+            const letterToReveal = targetWord[positionToReveal];
+            
+            // Mark this position as revealed
+            revealedPositions.push(positionToReveal);
+            
+            hintsRemaining--;
+            updateHintDisplay();
+            updateDisplay();
+            
+            showMessage(`💡 Hint: Letter "${letterToReveal}" revealed at position ${positionToReveal + 1}`, 'info');
+            setTimeout(hideMessage, 2000);
+        }
+
+        function updateHintDisplay() {
+            const hintBtn = document.getElementById('hintBtn');
+            const hintsCounter = document.getElementById('hintsRemaining');
+            
+            hintsCounter.textContent = hintsRemaining;
+            hintsCounter.parentElement.innerHTML = `Hints: <span class="remaining" id="hintsRemaining">${hintsRemaining}</span> / ${maxHints}`;
+            
+            if (hintsRemaining <= 0 || gameOver) {
+                hintBtn.disabled = true;
+            } else {
+                hintBtn.disabled = false;
+            }
+        }
+
+        // Add custom CSS for firework explosion
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes explode {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translate(var(--tx), var(--ty)) scale(0);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Start the game when page loads
+        init();
+    </script>
+</body>
+</html>
